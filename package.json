@@ -1,16 +1,14 @@
 {
-  "name": "lab5-clipping",
-  "version": "1.0.0",
+  "name": "lab6-3d-part",
   "private": true,
-  "description": "ЛР5. Алгоритмы отсечения отрезков и многоугольников",
+  "version": "1.0.0",
+  "type": "module",
   "scripts": {
-    "dev": "node scripts/serve.js",
-    "start": "node scripts/serve.js",
-    "build": "node scripts/build.js",
-    "test": "node tests/test.js",
-    "bench": "node bench.js"
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
   },
-  "engines": {
-    "node": ">=16"
+  "devDependencies": {
+    "vite": "^5.4.0"
   }
 }

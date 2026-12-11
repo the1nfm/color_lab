@@ -1,105 +1,51 @@
 <!DOCTYPE html>
 <html lang="ru">
-<head>
-<meta charset="utf-8">
-<title>ЛР5 — Алгоритмы отсечения</title>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="style.css">
-</head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Лаба 6 — 3D-деталь по Seed</title></head>
 <body>
-<aside id="panel">
-  <h1>Отсечение отрезков и многоугольников</h1>
-  <label>Режим
-    <select id="mode">
-      <option value="seg">Отрезки (часть 1)</option>
-      <option value="poly">Многоугольники (часть 2)</option>
-      <option value="big">Большие данные (квадродерево)</option>
-    </select>
-  </label>
-  <section data-mode="seg">
-    <label>Алгоритм
-      <select id="alg">
-        <option value="cs">Сазерленд–Коэн (явная прямая)</option>
-        <option value="lb">Лианг–Барски (параметрический)</option>
-        <option value="mp">Средняя точка</option>
-        <option value="cb">Сайрус–Бек (выпуклое окно)</option>
-      </select>
-    </label>
-    <label class="row"><input type="checkbox" id="convexWin"> Выпуклое окно-многоугольник (Сайрус–Бек)</label>
-    <div class="btns">
-      <button id="addSeg">+ отрезок</button>
-      <button id="randSegs">20 случайных</button>
-      <button id="clearSegs">Очистить</button>
-    </div>
-    <h3>Статистика алгоритмов на текущей сцене</h3>
-    <table id="stats"></table>
-    <p class="hint"></p>
-  </section>
-  <section data-mode="poly">
-    <label>Алгоритм
-      <select id="palg">
-        <option value="wa">Вайлер–Атертон (вогнутые, дыры, самопересечения)</option>
-        <option value="sh">Сазерленд–Ходжман (выпуклое окно)</option>
-      </select>
-    </label>
-    <label class="row"><input type="checkbox" id="convexWinP"> Окно — многоугольник</label>
-    <label>Пресет
-      <select id="preset">
-        <option value="">— выбрать —</option>
-        <option value="convex">Выпуклый многоугольник</option>
-        <option value="concave">Вогнутая «U» → распад на 2 части</option>
-        <option value="hole">Многоугольник с дырой</option>
-        <option value="eight">Самопересечение (восьмёрка)</option>
-        <option value="star">Самопересекающаяся звезда</option>
-        <option value="vertex">Ребро через вершины окна</option>
-        <option value="lwin">Вогнутое L-окно</option>
-      </select>
-    </label>
-    <div id="polyInfo" class="info"></div>
-  </section>
-  <section data-mode="big">
-    <div class="grid2">
-      <label>Отрезков
-        <select id="bigN"><option>50000</option><option>100000</option><option selected>500000</option><option>1000000</option></select>
-      </label>
-      <label>Глубина дерева
-        <input type="number" id="bigDepth" min="0" max="16" value="8">
-      </label>
-      <label>Макс. длина
-        <input type="number" id="bigLen" min="0.1" step="0.5" value="6">
-      </label>
-      <label>Распределение
-        <select id="bigDist"><option value="u">равномерное</option><option value="c" selected>кластеры</option></select>
-      </label>
-    </div>
-    <label>Метод поиска
-      <select id="bigMethod"><option value="qt">Квадродерево + AABB</option><option value="bf">Перебор + AABB-маски</option></select>
-    </label>
-    <label>Алгоритм отсечения
-      <select id="bigAlg"><option value="lb">Лианг–Барски</option><option value="cs">Сазерленд–Коэн</option><option value="mp">Средняя точка</option></select>
-    </label>
-    <label class="row"><input type="checkbox" id="bigAnim" checked> Анимация окна</label>
-    <label class="row"><input type="checkbox" id="bigBg" checked> Фон (выборка 40 000 отрезков)</label>
-    <div class="btns"><button id="bigGen">Сгенерировать / перестроить</button></div>
-    <div id="bigInfo" class="info"></div>
-  </section>
-  <h3>Файлы</h3>
-  <div class="btns">
-    <input type="file" id="file" accept=".txt,.dat,.in,text/plain" hidden>
-    <button id="load">Загрузить файл…</button>
-    <button id="save">Сохранить сцену</button>
-    <button id="fit">Показать всё</button>
-  </div>
-  <div id="msg" class="msg"></div>
-  <p class="hint"></p>
-</aside>
-<main><canvas id="cv"></canvas><div id="coord"></div></main>
-<script src="src/geom.js"></script>
-<script src="src/segments.js"></script>
-<script src="src/convex.js"></script>
-<script src="src/weiler.js"></script>
-<script src="src/quadtree.js"></script>
-<script src="src/parser.js"></script>
-<script src="src/app.js"></script>
+<div id="app">
+<div id="side">
+<h3>Генерация</h3>
+<label>Seed <input type="number" id="seed" value="12345"></label>
+<label>Слоёв по Z (детализация) <input type="number" id="layers" value="8" min="1" max="200"></label>
+<button id="gen">Сгенерировать</button><button class="g" id="rnd">Случайный Seed</button>
+<pre id="params"></pre>
+<h3>Топология и контрольные маркеры</h3><pre id="info"></pre>
+<h3>Перенос</h3>
+<label>Δx,Δy,Δz <span><input type="number" id="tx" value="10" style="width:46px"><input type="number" id="ty" value="0" style="width:46px"><input type="number" id="tz" value="0" style="width:46px"></span></label>
+<button id="bT">Применить</button>
+<h3>Масштаб (можно &lt; 0)</h3>
+<label>Sx,Sy,Sz <span><input type="number" id="sx" value="-1" step="0.1" style="width:46px"><input type="number" id="sy" value="1" step="0.1" style="width:46px"><input type="number" id="sz" value="1" step="0.1" style="width:46px"></span></label>
+<button id="bS">Применить</button>
+<h3>Поворот вокруг осей Ox/Oy/Oz</h3>
+<label>Угол, ° <input type="number" id="ang" value="15"></label>
+<button id="rX">Ox</button><button id="rY">Oy</button><button id="rZ">Oz</button>
+<h3>Поворот вокруг оси P1P2</h3>
+<label>P1 <span><input type="number" id="p1x" value="60" style="width:46px"><input type="number" id="p1y" value="0" style="width:46px"><input type="number" id="p1z" value="0" style="width:46px"></span></label>
+<label>P2 <span><input type="number" id="p2x" value="60" style="width:46px"><input type="number" id="p2y" value="50" style="width:46px"><input type="number" id="p2z" value="60" style="width:46px"></span></label>
+<label>θ, ° <input type="number" id="th" value="20"></label>
+<button id="bA">Повернуть на θ</button>
+<label><span><input type="checkbox" id="anim"> Анимация вокруг оси</span><input type="range" id="spd" min="0.2" max="5" step="0.1" value="1" style="width:90px"></label>
+<h3>Матрица модели M (4×4)</h3><pre id="mat"></pre>
+<button class="g" id="reset">Сброс преобразований</button>
+<button class="g" id="nc">Проверка некоммутативности</button>
+<pre id="ncout"></pre>
+<h3>Камера</h3>
+<label>FOV, ° <input type="range" id="fov" min="20" max="110" value="50"></label>
+<label>Near / Far <span><input type="number" id="near" value="5" style="width:46px"><input type="number" id="far" value="2000" style="width:52px"></span></label>
+<p style="margin:2px;color:#999">ЛКМ — облёт, колесо — приближение</p>
+<h3>Освещение и отрисовка</h3>
+<label>Источник света <span><input type="number" id="lx" value="300" style="width:46px"><input type="number" id="ly" value="200" style="width:46px"><input type="number" id="lz" value="400" style="width:46px"></span></label>
+<label><span><input type="checkbox" id="cull" checked> Back-Face Culling</span></label>
+<label><span><input type="checkbox" id="zbuf" checked> Z-буфер</span></label>
+<label><span><input type="checkbox" id="wire"> Каркас поверх</span></label>
+<pre id="fps"></pre>
+</div>
+<div id="views">
+<div class="vp"><canvas id="cMain"></canvas><span>Перспектива (LookAt + P·V·M, Z-буфер, Ламберт)</span></div>
+<div class="vp"><canvas id="cFront"></canvas><span>Спереди (Oxy)</span></div>
+<div class="vp"><canvas id="cTop"></canvas><span>Сверху (Oxz)</span></div>
+<div class="vp"><canvas id="cSide"></canvas><span>Сбоку (Oyz)</span></div>
+</div></div>
+<script type="module" src="/src/main.js"></script>
 </body>
 </html>
